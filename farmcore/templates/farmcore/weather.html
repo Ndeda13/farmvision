@@ -1,0 +1,17 @@
+{% extends 'farmcore/base.html' %}
+{% block title %}Weather Forecast{% endblock %}
+{% block content %}
+<h2><i class="bi bi-cloud-sun"></i> Weather Advisory</h2>
+<div class="row">
+    {% for day in forecast %}
+    <div class="col-md-3">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>{{ day.day }}</h5>
+                <p>🌡️ {{ day.temp }}<br>☔ {{ day.rain }} rain<br>💡 {{ day.advice }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

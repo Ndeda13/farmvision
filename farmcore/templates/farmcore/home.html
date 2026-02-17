@@ -1,0 +1,54 @@
+{% extends 'farmcore/base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">🌾 Your Digital Agriculture Officer</h1>
+        <p class="lead mb-5">Get real-time advice for your crops.</p>
+        <div class="row g-4 mb-5">
+            {% for feature in features %}
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div style="font-size: 3rem;">{{ feature.icon }}</div>
+                        <h5>{{ feature.name }}</h5>
+                        <p>{{ feature.desc }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h4>🎤 Voice Assistant</h4>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" id="voiceQuery" class="form-control" placeholder="Ask something...">
+                    </div>
+                    <div class="col-md-4">
+                        <button id="askBtn" class="btn btn-success w-100">Ask</button>
+                    </div>
+                </div>
+                <div id="voiceResponse" class="mt-3 alert alert-info" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('askBtn').addEventListener('click', function() {
+    const query = document.getElementById('voiceQuery').value;
+    const responseDiv = document.getElementById('voiceResponse');
+    if (!query) return;
+    responseDiv.style.display = 'block';
+    responseDiv.textContent = 'Thinking...';
+    fetch("{% url 'farmcore:voice_assistant' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({query: query})
+    })
+    .then(r => r.json())
+    .then(data => responseDiv.textContent = '🤖 ' + data.response)
+    .catch(() => responseDiv.textContent = 'Error');
+});
+</script>
+{% endblock %}

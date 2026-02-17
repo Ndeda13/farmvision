@@ -1,0 +1,35 @@
+{% extends 'farmcore/base.html' %}
+{% block title %}Farm Map{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2><i class="bi bi-geo-alt"></i> Farm Satellite Monitoring</h2>
+        <div id="map" style="height: 500px;"></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Farm Health Status</div>
+            <div class="card-body">
+                {% for farm in farms %}
+                    <p><b>{{ farm.name }}</b> ({{ farm.get_crop_type_display }})</p>
+                {% empty %}
+                    <p>No farms yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([{{ map_center.lat }}, {{ map_center.lng }}], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+const farmData = {{ farm_data_json|safe }};
+farmData.forEach(farm => {
+    L.marker([farm.lat, farm.lng]).addTo(map)
+        .bindPopup(`<b>${farm.name}</b><br>Crop: ${farm.crop}<br>Health: ${farm.health}<br>NDVI: ${farm.ndvi}`);
+});
+</script>
+{% endblock %}
